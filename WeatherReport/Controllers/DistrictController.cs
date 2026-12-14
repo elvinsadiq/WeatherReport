@@ -3,7 +3,7 @@ using Application.DistrictDetails.Queries.Request;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Furniro.AdminPanel.Controllers
+namespace WeatherReport.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

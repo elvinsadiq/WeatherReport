@@ -1,97 +1,50 @@
 using Application;
 using Application.Common.Interfaces;
-using Autofac;
-using Autofac.Extensions.DependencyInjection;
-using AutoMapper;
-using FluentValidation.AspNetCore;
-using Infrastructure;
+using Core.Helpers;
+using Domain.IRepositories;
 using Infrastructure.Persistence;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
-using Swashbuckle.AspNetCore.Filters;
-using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllers()
-    .AddFluentValidation(v => v.RegisterValidatorsFromAssembly(Assembly.GetExecutingAssembly()));
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
-    {
-        Description = "Standard Authorization header using the Bearer scheme (\"Bearer {token} \")",
-        In = ParameterLocation.Header,
-        Name = "Authorization",
-        Type = SecuritySchemeType.ApiKey
-    });
-    options.OperationFilter<SecurityRequirementsOperationFilter>();
-});
+builder.Services.AddSwaggerGen();
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8
-                .GetBytes(builder.Configuration.GetSection("AppSettings:Token").Value)),
-            ValidateIssuer = false,
-            ValidateAudience = false
-        };
-    });
-
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnectionString");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnectionString")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnectionString' was not found.");
 
 builder.Services.AddDbContext<AppDbContext>(opt =>
 {
-    opt.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+    opt.UseMySQL(connectionString);
 });
 
-builder.Services.AddScoped<IApplicationDbContext, AppDbContext>();
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddSingleton(provider => new MapperConfiguration(cfg =>
-{
-    cfg.AddProfile(new AdminMapper(provider.GetService<IHttpContextAccessor>()));
-}).CreateMapper());
-
-//builder.Services.AddSingleton<InputHasher>();
+builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+builder.Services.AddScoped<IDistrictRepository, DistrictRepository>();
+builder.Services.AddScoped<IWeatherReportRepository, WeatherReportRepository>();
+builder.Services.AddHostedService<WeatherReportService>();
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowFrontend", builder =>
+    options.AddPolicy("AllowFrontend", policy =>
     {
-        builder.AllowAnyOrigin()
-               .AllowAnyHeader()
-               .AllowAnyMethod();
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
     });
 });
 
 builder.Services.AddApplicationServices();
-builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
-builder.Host.ConfigureContainer<ContainerBuilder>(
-   builder => builder.RegisterModule(new AutoFacBusiness()));
 
 var app = builder.Build();
 
-#region Middleware
-// Configure the HTTP request pipeline.
-
 app.UseSwagger();
 app.UseSwaggerUI();
-app.UseHttpLogging();
 app.UseHttpsRedirection();
 
-app.UseAuthentication();
+app.UseCors("AllowFrontend");
 app.UseAuthorization();
 
-app.UseStaticFiles();
-
 app.MapControllers();
-app.UseCors("AllowFrontend");
 app.Run();
-#endregion

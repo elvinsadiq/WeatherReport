@@ -396,3 +396,10 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Local environment and secret overrides
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.local.json

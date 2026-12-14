@@ -2,9 +2,8 @@ using Application.WeatherReportDetails.Commands.Request;
 using Application.WeatherReportDetails.Queries.Request;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
-namespace Furniro.AdminPanel.Controllers
+namespace WeatherReport.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
