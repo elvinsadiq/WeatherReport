@@ -1,6 +1,7 @@
 using Application;
 using Application.Common.Interfaces;
 using Core.Helpers;
+using Core.Options;
 using Domain.IRepositories;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
@@ -19,6 +20,10 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 {
     opt.UseMySQL(connectionString);
 });
+
+builder.Services.Configure<OpenWeatherOptions>(
+    builder.Configuration.GetSection(OpenWeatherOptions.SectionName));
+builder.Services.AddHttpClient();
 
 builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 builder.Services.AddScoped<IDistrictRepository, DistrictRepository>();
