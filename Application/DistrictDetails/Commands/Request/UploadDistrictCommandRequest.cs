@@ -6,6 +6,6 @@ namespace Application.DistrictDetails.Commands.Request
 {
     public class UploadDistrictCommandRequest : IRequest<UploadDistrictCommandResponse>
     {
-        public IFormFile XmlData { get; set; }
+        public IFormFile? XmlData { get; set; }
     }
 }

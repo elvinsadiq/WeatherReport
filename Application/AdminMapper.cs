@@ -22,13 +22,6 @@ namespace Application
             destination.Longitude = request.Longitude;
         }
 
-        public static void ApplyTo(this District source, District destination)
-        {
-            destination.Title = source.Title;
-            destination.Latitude = source.Latitude;
-            destination.Longitude = source.Longitude;
-        }
-
         public static GetAllDistrictQueryResponse ToGetAllResponse(this District district) => new()
         {
             Id = district.Id,

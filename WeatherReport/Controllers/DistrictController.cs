@@ -23,6 +23,7 @@ namespace WeatherReport.Controllers
         }
 
         [HttpPost("upload")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
         public async Task<IActionResult> Upload([FromForm] UploadDistrictCommandRequest request, CancellationToken cancellationToken)
         {
             return Ok(await _mediator.Send(request, cancellationToken));
