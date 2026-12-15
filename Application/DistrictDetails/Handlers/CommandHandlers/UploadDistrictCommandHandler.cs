@@ -61,18 +61,18 @@ namespace Application.DistrictDetails.Handlers.CommandHandlers
                                 };
 
                                 // Check if the district already exists in the database
-                                var existingDistrict = await _repository.FirstOrDefaultAsync(p => p.Id == district.Id);
+                                var existingDistrict = await _repository.GetByIdAsync(district.Id, cancellationToken);
                                 if (existingDistrict == null)
                                 {
                                     // District doesn't exist, so insert it
-                                    await _repository.AddAsync(district);
-                                    await _repository.CommitAsync();
+                                    await _repository.AddAsync(district, cancellationToken);
+                                    await _repository.SaveChangesAsync(cancellationToken);
                                 }
                                 else
                                 {
                                     // District already exists, update it if needed
                                     district.ApplyTo(existingDistrict);
-                                    await _repository.UpdateAsync(district);
+                                    await _repository.UpdateAsync(district, cancellationToken);
                                 }
                             }
                         }

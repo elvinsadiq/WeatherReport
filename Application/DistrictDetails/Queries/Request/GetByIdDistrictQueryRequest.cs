@@ -3,7 +3,7 @@ using MediatR;
 
 namespace Application.DistrictDetails.Queries.Request
 {
-    public class GetByIdDistrictQueryRequest : IRequest<GetByIdDistrictQueryResponse>
+    public class GetByIdDistrictQueryRequest : IRequest<GetByIdDistrictQueryResponse?>
     {
         public int Id { get; set; }
     }

@@ -5,7 +5,7 @@ using MediatR;
 
 namespace Application.DistrictDetails.Handlers.QueryHandlers
 {
-    public class GetByIdDistrictQueryHandler : IRequestHandler<GetByIdDistrictQueryRequest, GetByIdDistrictQueryResponse>
+    public class GetByIdDistrictQueryHandler : IRequestHandler<GetByIdDistrictQueryRequest, GetByIdDistrictQueryResponse?>
     {
         private readonly IDistrictRepository _repository;
 
@@ -14,13 +14,11 @@ namespace Application.DistrictDetails.Handlers.QueryHandlers
             _repository = repository;
         }
 
-        public async Task<GetByIdDistrictQueryResponse> Handle(GetByIdDistrictQueryRequest request, CancellationToken cancellationToken)
+        public async Task<GetByIdDistrictQueryResponse?> Handle(GetByIdDistrictQueryRequest request, CancellationToken cancellationToken)
         {
-            var district = await _repository.FirstOrDefaultAsync(p => p.Id == request.Id);
+            var district = await _repository.GetByIdAsync(request.Id, cancellationToken);
 
-            return district != null
-                ? district.ToGetByIdResponse()
-                : new GetByIdDistrictQueryResponse();
+            return district?.ToGetByIdResponse();
         }
     }
 }

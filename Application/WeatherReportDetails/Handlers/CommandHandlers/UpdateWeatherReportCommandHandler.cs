@@ -16,14 +16,14 @@ namespace Application.WeatherReportDetails.Handlers.CommandHandlers
 
         public async Task<UpdateWeatherReportCommandResponse> Handle(UpdateWeatherReportCommandRequest request, CancellationToken cancellationToken)
         {
-            var weatherreport = await _repository.GetAsync(x => x.Id == request.Id);
+            var weatherreport = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (weatherreport == null)
             {
                 return new UpdateWeatherReportCommandResponse { IsSuccess = false };
             }
 
             request.ApplyTo(weatherreport);
-            await _repository.UpdateAsync(weatherreport);
+            await _repository.UpdateAsync(weatherreport, cancellationToken);
 
             return new UpdateWeatherReportCommandResponse
             {

@@ -14,14 +14,11 @@ namespace Application.DistrictDetails.Handlers.QueryHandlers
             _repository = repository;
         }
 
-        public Task<List<GetAllDistrictQueryResponse>> Handle(GetAllDistrictQueryRequest request, CancellationToken cancellationToken)
+        public async Task<List<GetAllDistrictQueryResponse>> Handle(GetAllDistrictQueryRequest request, CancellationToken cancellationToken)
         {
-            var districts = _repository.GetAll(x => true);
+            var districts = await _repository.GetAllAsync(cancellationToken);
 
-            var response = districts?.AsEnumerable().Select(d => d.ToGetAllResponse()).ToList()
-                ?? new List<GetAllDistrictQueryResponse>();
-
-            return Task.FromResult(response);
+            return districts.Select(d => d.ToGetAllResponse()).ToList();
         }
     }
 }

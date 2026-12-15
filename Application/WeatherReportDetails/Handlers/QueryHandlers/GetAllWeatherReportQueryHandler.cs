@@ -14,14 +14,11 @@ namespace Application.WeatherReportDetails.Handlers.QueryHandlers
             _repository = repository;
         }
 
-        public Task<List<GetAllWeatherReportQueryResponse>> Handle(GetAllWeatherReportQueryRequest request, CancellationToken cancellationToken)
+        public async Task<List<GetAllWeatherReportQueryResponse>> Handle(GetAllWeatherReportQueryRequest request, CancellationToken cancellationToken)
         {
-            var weatherreports = _repository.GetAll(x => true);
+            var weatherreports = await _repository.GetAllAsync(cancellationToken);
 
-            var response = weatherreports?.AsEnumerable().Select(r => r.ToGetAllResponse()).ToList()
-                ?? new List<GetAllWeatherReportQueryResponse>();
-
-            return Task.FromResult(response);
+            return weatherreports.Select(r => r.ToGetAllResponse()).ToList();
         }
     }
 }

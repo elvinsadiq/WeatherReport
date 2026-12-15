@@ -336,8 +336,7 @@
         "dependencies": {
           "Core": "[1.0.0, )",
           "Domain": "[1.0.0, )",
-          "MediatR": "[12.5.0, )",
-          "Microsoft.EntityFrameworkCore": "[10.0.16, )"
+          "MediatR": "[12.5.0, )"
         }
       },
       "core": {

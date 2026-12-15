@@ -18,7 +18,7 @@ namespace Application.DistrictDetails.Handlers.CommandHandlers
 
         public async Task<DeleteDistrictCommandResponse> Handle(DeleteDistrictCommandRequest request, CancellationToken cancellationToken)
         {
-            var district = await _repository.GetAsync(x => x.Id == request.Id);
+            var district = await _repository.GetByIdAsync(request.Id, cancellationToken);
 
             if (district == null)
             {
@@ -26,7 +26,7 @@ namespace Application.DistrictDetails.Handlers.CommandHandlers
             }
 
             _repository.Remove(district);
-            await _repository.CommitAsync();
+            await _repository.SaveChangesAsync(cancellationToken);
 
             return new DeleteDistrictCommandResponse
             {

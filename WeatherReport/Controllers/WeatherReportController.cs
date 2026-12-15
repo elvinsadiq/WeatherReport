@@ -17,40 +17,55 @@ namespace WeatherReport.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Add([FromBody] CreateWeatherReportCommandRequest request)
+        public async Task<IActionResult> Add([FromBody] CreateWeatherReportCommandRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(request));
+            return Ok(await _mediator.Send(request, cancellationToken));
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
-            var weatherreports = await _mediator.Send(new GetAllWeatherReportQueryRequest());
-
+            var weatherreports = await _mediator.Send(new GetAllWeatherReportQueryRequest(), cancellationToken);
             return Ok(weatherreports);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
-            var requestModel = new GetByIdWeatherReportQueryRequest { Id = id };
-            var weatherreport = await _mediator.Send(requestModel);
+            var weatherreport = await _mediator.Send(new GetByIdWeatherReportQueryRequest { Id = id }, cancellationToken);
 
             return weatherreport != null
-                ? (IActionResult)Ok(weatherreport)
-                : NotFound(new { Message = "WeatherReport not found." });
+                ? Ok(weatherreport)
+                : Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Weather report not found",
+                    detail: $"Weather report with ID {id} was not found.");
         }
 
         [HttpPut]
-        public async Task<IActionResult> Update([FromBody] UpdateWeatherReportCommandRequest request)
+        public async Task<IActionResult> Update([FromBody] UpdateWeatherReportCommandRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(request));
+            var result = await _mediator.Send(request, cancellationToken);
+
+            return result.IsSuccess
+                ? Ok(result)
+                : Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Weather report not found",
+                    detail: $"Weather report with ID {request.Id} was not found.");
         }
 
         [HttpDelete()]
-        public async Task<IActionResult> Delete([FromBody] DeleteWeatherReportCommandRequest request)
+        public async Task<IActionResult> Delete([FromBody] DeleteWeatherReportCommandRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(request));
+            var result = await _mediator.Send(request, cancellationToken);
+
+            return result.IsSuccess
+                ? Ok(result)
+                : Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Weather report not found",
+                    detail: $"Weather report with ID {request.Id} was not found.");
         }
     }
 }

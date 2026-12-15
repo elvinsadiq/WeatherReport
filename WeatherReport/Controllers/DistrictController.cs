@@ -17,46 +17,61 @@ namespace WeatherReport.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Add([FromBody] CreateDistrictCommandRequest request)
+        public async Task<IActionResult> Add([FromBody] CreateDistrictCommandRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(request));
+            return Ok(await _mediator.Send(request, cancellationToken));
         }
 
         [HttpPost("upload")]
-        public async Task<IActionResult> Upload([FromForm] UploadDistrictCommandRequest request)
+        public async Task<IActionResult> Upload([FromForm] UploadDistrictCommandRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(request));
+            return Ok(await _mediator.Send(request, cancellationToken));
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
-            var districts = await _mediator.Send(new GetAllDistrictQueryRequest());
-
+            var districts = await _mediator.Send(new GetAllDistrictQueryRequest(), cancellationToken);
             return Ok(districts);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
-            var requestModel = new GetByIdDistrictQueryRequest { Id = id };
-            var district = await _mediator.Send(requestModel);
+            var district = await _mediator.Send(new GetByIdDistrictQueryRequest { Id = id }, cancellationToken);
 
             return district != null
-                ? (IActionResult)Ok(district)
-                : NotFound(new { Message = "District not found." });
+                ? Ok(district)
+                : Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "District not found",
+                    detail: $"District with ID {id} was not found.");
         }
 
         [HttpPut]
-        public async Task<IActionResult> Update([FromBody] UpdateDistrictCommandRequest request)
+        public async Task<IActionResult> Update([FromBody] UpdateDistrictCommandRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(request));
+            var result = await _mediator.Send(request, cancellationToken);
+
+            return result.IsSuccess
+                ? Ok(result)
+                : Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "District not found",
+                    detail: $"District with ID {request.Id} was not found.");
         }
 
         [HttpDelete]
-        public async Task<IActionResult> Delete([FromBody] DeleteDistrictCommandRequest request)
+        public async Task<IActionResult> Delete([FromBody] DeleteDistrictCommandRequest request, CancellationToken cancellationToken)
         {
-            return Ok(await _mediator.Send(request));
+            var result = await _mediator.Send(request, cancellationToken);
+
+            return result.IsSuccess
+                ? Ok(result)
+                : Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "District not found",
+                    detail: $"District with ID {request.Id} was not found.");
         }
     }
 }

@@ -18,7 +18,7 @@ namespace Application.WeatherReportDetails.Handlers.CommandHandlers
 
         public async Task<DeleteWeatherReportCommandResponse> Handle(DeleteWeatherReportCommandRequest request, CancellationToken cancellationToken)
         {
-            var weatherreport = await _repository.GetAsync(x => x.Id == request.Id);
+            var weatherreport = await _repository.GetByIdAsync(request.Id, cancellationToken);
 
             if (weatherreport == null)
             {
@@ -26,7 +26,7 @@ namespace Application.WeatherReportDetails.Handlers.CommandHandlers
             }
 
             _repository.Remove(weatherreport);
-            await _repository.CommitAsync();
+            await _repository.SaveChangesAsync(cancellationToken);
 
             return new DeleteWeatherReportCommandResponse
             {

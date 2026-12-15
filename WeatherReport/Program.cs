@@ -1,5 +1,4 @@
 using Application;
-using Application.Common.Interfaces;
 using Core.Helpers;
 using Core.Interfaces;
 using Core.Options;
@@ -9,12 +8,15 @@ using Infrastructure.Repositories;
 using Infrastructure.Weather;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using WeatherReport.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnectionString")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnectionString' was not found.");
@@ -36,7 +38,6 @@ builder.Services.AddHttpClient<IWeatherProvider, OpenWeatherClient>((sp, client)
     client.Timeout = TimeSpan.FromSeconds(options.RequestTimeoutSeconds > 0 ? options.RequestTimeoutSeconds : 15);
 });
 
-builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 builder.Services.AddScoped<IDistrictRepository, DistrictRepository>();
 builder.Services.AddScoped<IWeatherReportRepository, WeatherReportRepository>();
 builder.Services.AddHostedService<WeatherReportService>();
@@ -54,6 +55,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddApplicationServices();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 app.UseSwagger();
 app.UseSwaggerUI();

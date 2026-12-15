@@ -1,22 +1,23 @@
-﻿using System;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Threading.Tasks;
+using Domain.Entities;
 
 namespace Domain.IRepositories
 {
-    public interface IRepository<TEntity>
+    public interface IReadRepository<TEntity> where TEntity : BaseEntity
     {
-        Task AddAsync(TEntity entity);
-        IQueryable<TEntity> GetAll(Expression<Func<TEntity, bool>> exp, params string[] includes);
-        Task<TEntity> GetAsync(Expression<Func<TEntity, bool>> exp, params string[] includes);
-        TEntity Get(Expression<Func<TEntity, bool>> exp, params string[] includes);
-        Task<bool> IsExistAsync(Expression<Func<TEntity, bool>> exp, params string[] includes);
-        Task<TEntity> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> exp, params string[] includes);
+        Task<TEntity?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TEntity>> GetAllAsync(CancellationToken cancellationToken = default);
+    }
+
+    public interface IWriteRepository<TEntity> where TEntity : BaseEntity
+    {
+        Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
+        Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
         void Remove(TEntity entity);
-        int Commit();
-        Task<int> CommitAsync();
-        Task UpdateAsync(TEntity entity);
-        IQueryable<TEntity> Include(IQueryable<TEntity> query, params string[] includes);
+        Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    }
+
+    public interface IRepository<TEntity> : IReadRepository<TEntity>, IWriteRepository<TEntity>
+        where TEntity : BaseEntity
+    {
     }
 }

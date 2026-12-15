@@ -67,7 +67,7 @@ namespace Core.Helpers
             var weatherReportRepository = scope.ServiceProvider.GetRequiredService<IWeatherReportRepository>();
             var weatherProvider = scope.ServiceProvider.GetRequiredService<IWeatherProvider>();
 
-            var districts = districtRepository.GetAll(_ => true).ToList();
+            var districts = await districtRepository.GetAllAsync(cancellationToken);
             if (districts.Count == 0)
             {
                 return;
@@ -125,10 +125,10 @@ namespace Core.Helpers
             // EF Core DbContext is not thread-safe; stage and persist collected entities sequentially.
             foreach (var report in reports)
             {
-                await weatherReportRepository.AddAsync(report);
+                await weatherReportRepository.AddAsync(report, cancellationToken);
             }
 
-            await weatherReportRepository.CommitAsync();
+            await weatherReportRepository.SaveChangesAsync(cancellationToken);
         }
     }
 }

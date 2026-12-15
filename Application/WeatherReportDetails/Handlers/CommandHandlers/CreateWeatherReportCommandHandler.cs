@@ -18,11 +18,12 @@ namespace Application.WeatherReportDetails.Handlers.CommandHandlers
         {
             var weatherReport = request.ToEntity();
 
-            await _repository.AddAsync(weatherReport);
-            await _repository.CommitAsync();
+            await _repository.AddAsync(weatherReport, cancellationToken);
+            await _repository.SaveChangesAsync(cancellationToken);
 
             return new CreateWeatherReportCommandResponse
             {
+                Id = weatherReport.Id,
                 IsSuccess = true,
             };
         }

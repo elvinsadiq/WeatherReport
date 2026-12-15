@@ -5,7 +5,7 @@ using MediatR;
 
 namespace Application.WeatherReportDetails.Handlers.QueryHandlers
 {
-    public class GetByIdWeatherReportQueryHandler : IRequestHandler<GetByIdWeatherReportQueryRequest, GetByIdWeatherReportQueryResponse>
+    public class GetByIdWeatherReportQueryHandler : IRequestHandler<GetByIdWeatherReportQueryRequest, GetByIdWeatherReportQueryResponse?>
     {
         private readonly IWeatherReportRepository _repository;
 
@@ -14,13 +14,11 @@ namespace Application.WeatherReportDetails.Handlers.QueryHandlers
             _repository = repository;
         }
 
-        public async Task<GetByIdWeatherReportQueryResponse> Handle(GetByIdWeatherReportQueryRequest request, CancellationToken cancellationToken)
+        public async Task<GetByIdWeatherReportQueryResponse?> Handle(GetByIdWeatherReportQueryRequest request, CancellationToken cancellationToken)
         {
-            var weatherreport = await _repository.FirstOrDefaultAsync(p => p.Id == request.Id);
+            var weatherreport = await _repository.GetByIdAsync(request.Id, cancellationToken);
 
-            return weatherreport != null
-                ? weatherreport.ToGetByIdResponse()
-                : new GetByIdWeatherReportQueryResponse();
+            return weatherreport?.ToGetByIdResponse();
         }
     }
 }

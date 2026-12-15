@@ -18,11 +18,12 @@ namespace Application.DistrictDetails.Handlers.CommandHandlers
         {
             var district = request.ToEntity();
 
-            await _repository.AddAsync(district);
-            await _repository.CommitAsync();
+            await _repository.AddAsync(district, cancellationToken);
+            await _repository.SaveChangesAsync(cancellationToken);
 
             return new CreateDistrictCommandResponse
             {
+                Id = district.Id,
                 IsSuccess = true,
             };
         }
