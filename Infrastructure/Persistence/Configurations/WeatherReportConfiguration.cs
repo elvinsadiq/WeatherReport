@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,6 +58,13 @@ namespace Infrastructure.Persistence.Configurations
 
             builder.Property(au => au.Clouds)
                 .IsRequired();
+
+            builder.Property(au => au.RecordedAtUtc)
+                .IsRequired();
+
+            builder.HasIndex(au => au.DistrictId);
+            builder.HasIndex(au => au.RecordedAtUtc);
+            builder.HasIndex(au => new { au.DistrictId, au.RecordedAtUtc });
 
             builder.HasOne(au => au.District)
                 .WithMany(ar => ar.WeatherReports)

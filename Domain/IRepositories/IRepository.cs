@@ -1,3 +1,4 @@
+using Domain.Common;
 using Domain.Entities;
 
 namespace Domain.IRepositories
@@ -6,6 +7,10 @@ namespace Domain.IRepositories
     {
         Task<TEntity?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<TEntity>> GetAllAsync(CancellationToken cancellationToken = default);
+        Task<PagedResult<TEntity>> GetPagedAsync(
+            int pageIndex,
+            int pageSize,
+            CancellationToken cancellationToken = default);
     }
 
     public interface IWriteRepository<TEntity> where TEntity : BaseEntity

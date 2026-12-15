@@ -23,5 +23,6 @@ namespace Application.WeatherReportDetails.Commands.Request
         public float WindDegree { get; set; }
         public float WindGust { get; set; }
         public float Clouds { get; set; }
+        public DateTime? RecordedAtUtc { get; set; }
     }
 }

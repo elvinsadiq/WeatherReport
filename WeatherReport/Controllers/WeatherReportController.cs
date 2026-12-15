@@ -23,9 +23,11 @@ namespace WeatherReport.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] GetAllWeatherReportQueryRequest request,
+            CancellationToken cancellationToken)
         {
-            var weatherreports = await _mediator.Send(new GetAllWeatherReportQueryRequest(), cancellationToken);
+            var weatherreports = await _mediator.Send(request, cancellationToken);
             return Ok(weatherreports);
         }
 

@@ -5,7 +5,7 @@ using MediatR;
 
 namespace Application.WeatherReportDetails.Handlers.QueryHandlers
 {
-    public class GetAllWeatherReportQueryHandler : IRequestHandler<GetAllWeatherReportQueryRequest, List<GetAllWeatherReportQueryResponse>>
+    public class GetAllWeatherReportQueryHandler : IRequestHandler<GetAllWeatherReportQueryRequest, PaginationListDto<GetAllWeatherReportQueryResponse>>
     {
         private readonly IWeatherReportRepository _repository;
 
@@ -14,11 +14,42 @@ namespace Application.WeatherReportDetails.Handlers.QueryHandlers
             _repository = repository;
         }
 
-        public async Task<List<GetAllWeatherReportQueryResponse>> Handle(GetAllWeatherReportQueryRequest request, CancellationToken cancellationToken)
+        public async Task<PaginationListDto<GetAllWeatherReportQueryResponse>> Handle(
+            GetAllWeatherReportQueryRequest request,
+            CancellationToken cancellationToken)
         {
-            var weatherreports = await _repository.GetAllAsync(cancellationToken);
+            PaginationDefaults.Validate(request.PageIndex, request.PageSize);
 
-            return weatherreports.Select(r => r.ToGetAllResponse()).ToList();
+            if (request.DistrictId.HasValue && request.DistrictId.Value <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(request.DistrictId),
+                    "DistrictId must be greater than zero.");
+            }
+
+            var fromUtc = request.From.HasValue ? AdminMapper.NormalizeUtc(request.From.Value) : (DateTime?)null;
+            var toUtc = request.To.HasValue ? AdminMapper.NormalizeUtc(request.To.Value) : (DateTime?)null;
+
+            if (fromUtc.HasValue && toUtc.HasValue && fromUtc.Value > toUtc.Value)
+            {
+                throw new ArgumentException("'from' must be earlier than or equal to 'to'.", nameof(request.From));
+            }
+
+            var filter = new WeatherReportQueryFilter(
+                request.PageIndex,
+                request.PageSize,
+                request.DistrictId,
+                fromUtc,
+                toUtc);
+
+            var paged = await _repository.QueryPagedAsync(filter, cancellationToken);
+            var items = paged.Items.Select(r => r.ToGetAllResponse()).ToList();
+
+            return new PaginationListDto<GetAllWeatherReportQueryResponse>(
+                items,
+                request.PageIndex,
+                request.PageSize,
+                paged.TotalCount);
         }
     }
 }

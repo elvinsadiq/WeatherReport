@@ -30,9 +30,11 @@ namespace WeatherReport.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] GetAllDistrictQueryRequest request,
+            CancellationToken cancellationToken)
         {
-            var districts = await _mediator.Send(new GetAllDistrictQueryRequest(), cancellationToken);
+            var districts = await _mediator.Send(request, cancellationToken);
             return Ok(districts);
         }
 

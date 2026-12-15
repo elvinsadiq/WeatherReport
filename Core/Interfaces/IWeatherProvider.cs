@@ -28,7 +28,7 @@ namespace Core.Interfaces
         float WindGust,
         float Clouds)
     {
-        public WeatherReport ToEntity(int districtId) => new()
+        public WeatherReport ToEntity(int districtId, DateTime? recordedAtUtc = null) => new()
         {
             DistrictId = districtId,
             WeatherId = WeatherId,
@@ -46,7 +46,8 @@ namespace Core.Interfaces
             WindSpeed = WindSpeed,
             WindDegree = WindDegree,
             WindGust = WindGust,
-            Clouds = Clouds
+            Clouds = Clouds,
+            RecordedAtUtc = recordedAtUtc ?? DateTime.UtcNow
         };
     }
 }

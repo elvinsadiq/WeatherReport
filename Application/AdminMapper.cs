@@ -56,7 +56,10 @@ namespace Application
             WindSpeed = request.WindSpeed,
             WindDegree = request.WindDegree,
             WindGust = request.WindGust,
-            Clouds = request.Clouds
+            Clouds = request.Clouds,
+            RecordedAtUtc = request.RecordedAtUtc.HasValue
+                ? NormalizeUtc(request.RecordedAtUtc.Value)
+                : DateTime.UtcNow
         };
 
         public static void ApplyTo(this UpdateWeatherReportCommandRequest request, WeatherReport destination)
@@ -99,7 +102,8 @@ namespace Application
             WindSpeed = report.WindSpeed,
             WindDegree = report.WindDegree,
             WindGust = report.WindGust,
-            Clouds = report.Clouds
+            Clouds = report.Clouds,
+            RecordedAtUtc = DateTime.SpecifyKind(report.RecordedAtUtc, DateTimeKind.Utc)
         };
 
         public static GetByIdWeatherReportQueryResponse ToGetByIdResponse(this WeatherReport report) => new()
@@ -121,7 +125,15 @@ namespace Application
             WindSpeed = report.WindSpeed,
             WindDegree = report.WindDegree,
             WindGust = report.WindGust,
-            Clouds = report.Clouds
+            Clouds = report.Clouds,
+            RecordedAtUtc = DateTime.SpecifyKind(report.RecordedAtUtc, DateTimeKind.Utc)
+        };
+
+        public static DateTime NormalizeUtc(DateTime value) => value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
         };
     }
 }

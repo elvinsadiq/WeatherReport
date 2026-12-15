@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -27,5 +27,6 @@ namespace Domain.Entities
         public float WindDegree { get; set; }
         public float WindGust { get; set; }
         public float Clouds {  get; set; }
+        public DateTime RecordedAtUtc { get; set; } = DateTime.UtcNow;
     }
 }
