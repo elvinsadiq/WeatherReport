@@ -1,13 +1,10 @@
 using Application;
 using Core.Helpers;
-using Core.Interfaces;
-using Core.Options;
 using Domain.IRepositories;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Infrastructure.Weather;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using WeatherReport.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,17 +23,7 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseMySQL(connectionString);
 });
 
-builder.Services.Configure<OpenWeatherOptions>(
-    builder.Configuration.GetSection(OpenWeatherOptions.SectionName));
-builder.Services.AddHttpClient<IWeatherProvider, OpenWeatherClient>((sp, client) =>
-{
-    var options = sp.GetRequiredService<IOptions<OpenWeatherOptions>>().Value;
-    var baseUrl = string.IsNullOrWhiteSpace(options.BaseUrl)
-        ? "https://api.openweathermap.org"
-        : options.BaseUrl;
-    client.BaseAddress = new Uri($"{baseUrl.TrimEnd('/')}/");
-    client.Timeout = TimeSpan.FromSeconds(options.RequestTimeoutSeconds > 0 ? options.RequestTimeoutSeconds : 15);
-});
+builder.Services.AddOpenWeatherClient(builder.Configuration);
 
 builder.Services.AddScoped<IDistrictRepository, DistrictRepository>();
 builder.Services.AddScoped<IWeatherReportRepository, WeatherReportRepository>();
